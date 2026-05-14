@@ -4,8 +4,6 @@ Manuscript under review in ...\
 Previous paper in this series (<https://doi.org/10.1177/17407745241304331>)\
 Repository for previous paper (<https://github.com/uhkniazi/SCTU_SQLDB_Supplementary>)
 
-# Supplementary Materials
-
 ## Introduction
 
 The below material will act as a working practice document for the use of the Data Quality and Data Validation (DQ&DV) pipeline as well as the Shiny Applications that work in tandem with the COSMOS database.
@@ -13,8 +11,6 @@ The below material will act as a working practice document for the use of the Da
 This added functionality to the COSMOS ecosystem allows the infrastructure to bridge database management, data validation and visualisation to aid in scientific discovery and translational research. A further explanation of the database structure can be found [here](#0), along with a link to the published paper in SCT.
 
 ## Pre-Requisites
-
-## Prerequisites
 
 ### Downloading and Installing R and RStudio
 
@@ -103,25 +99,311 @@ invisible(lapply(required_packages, function(pkg) suppressPackageStartupMessages
 
 ## Data Quality and Data Validation (DQ&DV)
 
-1- Subjects_check
+The below provides a comprehensive, high-level overview of the COSMOS automated data pipeline. It details the complete process, from the initial **discovery and quality assessment** of raw data to its final ingestion and subsequent quality control checks. While the current pipeline is specifically configured for **RAVE data dumps from clinical studies**, its modular design means it can be readily adapted to handle other machine-readable sources. The pipeline is designed to be a repeatable and robust system for moving data from a source (data lake) to a destination (data warehouse).
 
-Get a master list of subjects and some QC reporting.
+## **Phase 1: Foundational Setup & Automated Data Discovery**
 
-2- Data_dictionary
+This initial phase sets up the environment and automatically discovers and documents the raw data. It establishes the core references and lists that the rest of the pipeline relies on.
 
-Create a list of RAVE forms and the Data Elements, to be used to identify critical data elements.
+-   **config.R & 00_cosmosDB_utilities.R**: These foundational scripts provide the necessary configuration settings and a library of reusable functions. They handle tasks such as establishing database connections and are sourced by almost every other script in the pipeline.
 
-3- Subject Folder Pairs
+### **Detailed Logic: Master Subject List Creation & Validation (01_subjects_master_list.R)**
 
-Create pairs for Subjects (i.e. patients) and Folders (i.e. visits) to assess the time points that exist for subjects.\
-This will also create an CSV file which will need manual editing to assign chronological order to Folders.
+This crucial script processes raw data from four key RAVE form CSV files to create a definitive, validated master list of all subjects.
 
-4- Subject folder overlap heatmap
+**Input Data Sources:**
 
-An overlap heatmap showing which subjects appear at what time point, giving a chronological overview. It also creates a table that can used to input into COSMOS Subjects table and Clinical Data Table.
+-   Primary Record (default.csv): Contains foundational subject information, including the unique Subject_ID.
 
-5- Subject Folder Data Field Count
+-   Eligibility (ie.csv): Provides details on a subject's eligibility status.
 
-A count of how many data points exist for each subject stratified by folder or time point. This will create a table and heatmap. It will also update the data dictionary by adding information about how many times a variable is present and in which folder it was detected.
+-   Randomisation (rd.csv): (If applicable) Contains randomization date and treatment arm.
 
-6- Focused_Data_Quality_Checks
+-   End of Study (eos.csv): Captures the final status and reason for a subject's completion or withdrawal.
+
+Deriving Final_Subject_Status:
+
+A single, definitive status is assigned to each subject using the following hierarchical logic:
+
+1.  **Highest Priority: End of Study**: If a subject has a non-missing EOS_Reason, their status is set to Completed/Withdrawn.
+
+2.  **Next Priority: Not Eligible**: If there is no EOS status, but the subject was found Not Eligible, their status is Screen Failed.
+
+3.  **Next Priority: Randomized**: If neither of the above applies but the subject has a Randomisation_Date, their status is Randomized.
+
+4.  **Lowest Priority: Consented**: If none of the higher statuses apply, they are considered Consented.
+
+Automated Data Quality Checks:
+
+The script performs critical checks to ensure data integrity. Warnings are issued for any issues found.
+
+-   **Subject_ID Uniqueness**: A check is performed to identify any duplicate Subject_IDs. The script removes duplicates, ensuring the final master list contains only unique subjects.
+
+-   **Temporal Consistency Check 1**: It verifies that a subject's Randomisation_Date occurs after their Eligibility_Form_Date.
+
+-   **Temporal Consistency Check 2**: It verifies that a subject's EOS_Form_Date occurs after their Randomisation_Date.
+
+-   **Logical Consistency Check**: It identifies any subjects who are marked as "Screen Failed" but also have a Randomisation_Date, highlighting a contradiction.
+
+Output:
+
+After all derivations and validations, the refined master list (df_master_subjects) is saved in two formats:
+
+-   .rds: R's native format, preserving all data types.
+
+-   .csv: A widely compatible format for easy sharing.\
+    A validation report or log is generated to summarize the quality of the derived list, serving as an audit trail for subsequent steps.
+
+### **Detailed Logic: Automated Data Dictionary Creation (02_Data_Dictionary_from_ALS.R)**
+
+This script is the first step in creating the metadata backbone for the entire pipeline. It takes manually exported data from the RAVE Annotated Listing Specification (ALS) file and turns it into structured, usable data dictionaries.
+
+Purpose:
+
+The primary purpose is to transform raw metadata from the ALS into two clean, standardized CSV files that serve as the definitive source of truth for understanding the RAVE data's structure and expected content.
+
+Input Data Sources:
+
+The script requires two input CSV files, which are manually exported from the ALS Excel file:
+
+-   ALS_Forms_to_CSVs.csv: This file maps the formal RAVE form names (e.g., "Demographics") to the actual CSV filenames (e.g., "DM.csv") generated in the data dump.
+
+-   ALS_Data_Elements.csv: This file provides detailed specifications for each data element, including its RAVE_Form_Name, Data_Element_Name, Data_Element_Type, Is_Mandatory status, and Allowed_Coded_Values.
+
+Key Transformations:
+
+The script performs a series of transformations on both input files:
+
+-   **Standardized Naming**: It renames columns to ensure consistency and clarity (e.g., FormName becomes RAVE_Form_Name).
+
+-   **Column Selection**: It drops irrelevant columns, keeping the data dictionaries lean and focused on what is essential for the pipeline.
+
+-   **Critical Placeholder**: A **Critical** column is added to both output data frames, initialized with NA values. This is a crucial feature that allows for manual intervention, where a user can flag specific forms or data elements for prioritized quality control. This is a useful check for human review and is a point where discussion can be had with the end user and wider team to decide upon the critical data.
+
+Output:
+
+The script produces two primary output files, saved in a designated directory. The \_EDIT_ME suffix on both files is a deliberate and important signal that they require manual review and editing before being used by downstream processes.
+
+-   data_dictionary_forms_EDIT_ME.csv: A map of RAVE forms to their corresponding CSV filenames.
+
+-   data_dictionary_elements_EDIT_ME.csv: A comprehensive dictionary of all data elements.
+
+### **Detailed Logic: Subject-Folder Pair Extraction and Sequencing (03_subject_folder_pairs.R)**
+
+This script scans all raw RAVE data to identify which subjects have data for which RAVE "Folders" (representing study visits or time points). Its core output is a list that enables the chronological ordering of all visits within the study.
+
+Purpose:
+
+The primary purpose is to:
+
+-   Extract a complete list of every unique Subject-Folder pair present in the raw data.
+
+-   Identify and categorize data from forms that do not have a time point.
+
+-   Generate a file that requires manual input to define the correct chronological sequence of all study visits. This is another point for human intervention to add context to the folders or time points.
+
+Input Data Sources:
+
+The script's input is the full set of raw .csv and .CSV files from the RAVE data dump. It automatically scans the designated directory to find all relevant files.
+
+Key Transformations:
+
+The script processes the raw data as follows:
+
+-   **Scan and Extract**: It iterates through every CSV file, extracting and consolidating the Subject and Folder columns.
+
+-   **Handle Missing Time Points**: All rows where the Folder value is missing (NA) are recategorized and replaced with the string **"cross-sectional"**. This is a keyword also used within the COSMOS database clinical data table to identify data without a specific time point. This ensures that forms without a specific visit time point (e.g., demographics) are still accounted for and can be logically sequenced.
+
+-   **Create Unique Pairs**: After consolidation, the script removes duplicate entries to produce a final data frame containing a single, unique record for every Subject-Folder pair present in the raw data.
+
+Outputs & The Manual Step:
+
+The script produces two key outputs:
+
+-   subject_folder_presence_raw.rds: An R data object of the unique Subject-Folder pairs. This file is used as raw input for subsequent, fully automated steps.
+
+-   folders_to_sequence_MANUAL_EDIT.csv: A critical, human-facing output. This CSV file lists all unique folder names found in the data, with an empty Sequence column. This is the essential manual step where the user, based on the study protocol, assigns a numerical sequence to each folder. The **\_MANUAL_EDIT** suffix is a clear signal that this file must be reviewed and edited by a human.
+
+## **Phase 2: Pre-Ingestion Quality Checks & Visualizations**
+
+This phase performs essential automated checks and creates visual aids to provide a high-level overview of the data and highlight potential issues in the raw data. The goal is to identify major data quality issues before a single record is ingested.
+
+### **Detailed Logic: Subject-Folder Overlap Heatmap (04_subject_folder_overlap_heatmap.R)**
+
+This script takes the extracted subject-folder data and, using a crucial manual input—the chronological ordering of the folders—creates a visual heatmap that instantly highlights patterns of data completeness and gaps.
+
+Purpose:
+
+The primary purpose is to:
+
+-   Construct a structured matrix that shows which subjects have data for which folders.
+
+-   Visualize this matrix as a heatmap to provide a rapid visual overview of data completeness.
+
+-   Export a clean, ordered CSV of the same matrix for tabular analysis.
+
+Input Data Sources:
+
+This script requires three key files, two of which are outputs from previous steps:
+
+1.  subject_folder_presence_raw.rds: The raw list of unique subject-folder pairs from the data lake, generated by the previous step.
+
+2.  folders_to_sequence_MANUAL_EDIT.csv: The file containing the chronological Sequence numbers that were manually assigned by the user. This file provides the definitive order for the heatmap's columns.
+
+3.  cosmos_master_subjects.rds: The master subject list, which includes the Final_Subject_Status, used to intelligently order the rows of the heatmap.
+
+Key Transformations:
+
+The script performs the following steps to construct the final heatmap:
+
+-   **Load and Order**: It loads all three input files. It then orders the list of folders based on the Sequence column from the manually edited CSV.
+
+-   **Handle Unsequenced Folders**: The script is designed to handle new folders that may have appeared in the raw data but were not included in the manual sequence file. It issues a warning and appends these unsequenced folders to the end of the chronological list alphabetically.
+
+-   **Construct Matrix**: A matrix is built with subjects as rows and the chronologically ordered folders as columns. This is an incidence matrix. Each cell is populated with a 1 if a subject has data for that folder and 0 otherwise.
+
+-   **Generate Heatmap Plot**: From this matrix, a heatmap visualization is generated. The rows (subjects) are strategically ordered by their **Final Subject Status** (e.g., all "Screen Failed" subjects together, all "Completed/Withdrawn" subjects together), making it easy to spot patterns related to subject outcome. The heatmap provides a quick, visual representation of data completeness across the study.
+
+**Output:**
+
+-   subject_folder_presence_matrix_ordered.csv: The 1/0 matrix is exported as a CSV, providing a simple, tabular summary of data completeness for further analysis.
+
+-   subject_folder_folder_presence_heatmap.png: The final heatmap plot is saved as a PNG image file for easy viewing and sharing.
+
+### **Detailed Logic: Subject-Folder Data Field Count (05_Subject_Folder_Data_Field_Count.R)**
+
+This document provides a comprehensive explanation of the R script 05_Subject_Folder_Data_Field_Count.R. It outlines the script's objective, required inputs, detailed processing logic, and generated outputs.
+
+1\. Script Objective
+
+The primary objective of this R script is to:
+
+-   **Quantify Data Completeness**: Calculate the number of non-missing data fields for each subject at each specific folder (time point) across all RAVE forms.
+
+-   **Visualize Data Density**: Generate a heatmap to visually represent the data density (non-missing field counts) for subjects across different chronological folders.
+
+-   **Summarize Data Points**: Provide high-level summaries and bar plots showing the total number of non-missing data points split by subjects and by folders.
+
+-   **Enrich Data Dictionary**: Update the data_dictionary_elements_EDIT_ME.csv file by adding two new columns: Total_Non_Missing_Count (the total non-missing occurrences of each data element across the entire dataset) and Folders_Recorded_In (a list of unique folders where each data element has recorded data). This enrichment aids in identifying critical data elements.
+
+2\. Inputs
+
+This script relies on several input files, typically located in the output directory (output_dir) and RAVE data directory (rave_data_dir).
+
+-   **RAVE Form .csv / .CSV Files (from Data Dump Directory)**: These are the raw data exports from the RAVE system, containing subject-specific data organized by forms (e.g., AE.csv, DM.csv). The script iterates through these files to extract and count data points.
+
+-   **folders_to_sequence_MANUAL_EDIT.csv (Chronological Order)**: This file provides the desired chronological order for the study folders/visits. It's crucial for ordering the heatmap and folder-based bar plot.
+
+-   **data_dictionary_forms_EDIT_ME.csv (Form-CSV Mapping)**: This data dictionary file maps RAVE form names to their corresponding CSV filenames, allowing the script to correctly identify which data elements belong to which form.
+
+-   **data_dictionary_elements_EDIT_ME.csv (Initial Data Elements Metadata)**: This data dictionary file lists all defined data elements, their descriptions, types, and the RAVE forms they belong to. This script updates this file.
+
+-   **cosmos_master_subjects.rds (for Heatmap Ordering)**: This R data object contains a consolidated list of all subjects and their final study status. It's used to order the rows of the heatmap for better interpretability (e.g., grouping subjects by their outcome).
+
+3\. Core Processing & Aggregation
+
+The script executes in several key stages:
+
+-   3.1. Loading Inputs & Initializing df_elements_dict Columns\
+    All necessary input CSVs and RDS files are loaded into R data frames. The df_elements_dict (the data elements dictionary) is initialized with two new columns: Total_Non_Missing_Count and Folders_Recorded_In, both set to initial values.
+
+-   3.2. Looping Through Each RAVE CSV File\
+    The script iterates through every RAVE CSV file found in the rave_data_dir. For each file:
+
+-   **Form Identification**: It extracts the base filename (e.g., "AE.csv") and uses the data_dictionary_forms_EDIT_ME.csv to identify the corresponding RAVE Form Name (e.g., "Adverse Events").
+
+-   **CSV Loading & Basic Checks**: The CSV file is loaded. Checks are performed to ensure Subject and Folder columns exist. The columns are renamed and cleaned for consistency.
+
+-   **Identifying Relevant Data Elements**: Based on the form name, the script finds all relevant data elements from data_dictionary_elements_EDIT_ME.csv.
+
+-   **Cleaning Empty Strings to NA**: Any cells containing only empty strings or whitespace are converted to NA, ensuring accurate counts of missing data.
+
+-   **Calculating Non-Missing Field Counts per Row**: For each row, the script counts how many data fields have non-missing values.
+
+-   **Accumulating Global Data Element Statistics**: For each Data_Element_Name, it sums its non-missing occurrences across all forms and collects all unique folders where it has recorded data. This provides a comprehensive view of the element's overall usage.
+
+-   **Storing Subject-Folder Counts**: A temporary data frame is created with Subject_ID, Folder, and the Non_Missing_Fields count for each record, which is stored for later aggregation.
+
+-   3.3. Updating Data Elements Dictionary (df_elements_dict)\
+    After all RAVE CSV files have been processed, the global statistics are used to update the df_elements_dict. The Total_Non_Missing_Count and Folders_Recorded_In are populated for each data element, providing a holistic view of data element usage across the entire dataset.
+
+-   3.4. Aggregating Subject-Folder Counts\
+    All temporary data frames are combined and aggregated by Subject_ID and Folder, summing the Non_Missing_Fields for each unique combination. This count represents the total non-missing fields for a subject at a specific time point, measuring overall data density.
+
+4\. Output Generation
+
+The script generates several output files, typically saved in the output_dir.
+
+-   subject_folder_field_counts_matrix.csv: A CSV file representing a matrix of non-missing data field counts.
+
+-   subject_folder_field_counts_heatmap.png: A PNG image visualizing the count matrix as a heatmap.
+
+-   total_data_points_by_subject_barplot.png: A PNG image displaying a bar plot of total non-missing data points for each subject.
+
+-   total_data_points_by_folder_barplot.png: A PNG image displaying a bar plot of total non-missing data points for each folder.
+
+-   data_dictionary_elements_EDIT_ME.csv (Updated): This is the original data dictionary elements file, now enriched with Total_Non_Missing_Count and Folders_Recorded_In columns.
+
+### **Detailed Logic: Focused Data Quality Checks (06_Focused_Data_Quality_Checks.R)**
+
+1\. Purpose and Scope
+
+This script provides a comprehensive overview of the automated data quality (DQ) check process. It is designed to validate Medidata RAVE clinical trial data, which has been exported in a CSV format, against a pre-defined data dictionary. Its primary goal is to identify common data entry errors, inconsistencies, and potential issues within "critical" data elements. The script automates a series of validation rules to produce a detailed report of all issues and a high-level summary.
+
+2\. Input Files
+
+The script requires the following three input files to function correctly:
+
+-   data_dictionary_forms_EDIT_ME.csv: This file serves a crucial role by providing the list of actual filenames for the RAVE export CSVs that the script needs to process.
+
+-   data_dictionary_elements_EDIT_ME.csv: This is the core file that drives the validation process. It contains all the rules for each data element across all forms. This file also determines which forms are processed by including a "critical" flag for each element. The script will first read this file and identify all unique forms that have at least one element marked as critical. It will then proceed to process only those identified forms. The file also provides information such as:
+
+-   Whether the field is mandatory.
+
+-   The expected data type (Text, Numeric, Date, etc.).
+
+-   The list of valid coded values (for categorical fields).
+
+-   Any min/max range constraints for numeric or date fields.
+
+-   **RAVE Export CSVs**: These are the actual data files exported from Medidata RAVE (e.g., AE.csv, DM.csv). The script expects these files to be located in a specific directory so it can load and validate them against the data dictionary rules.
+
+3\. Data Quality Checks Performed
+
+The script performs a series of checks, both on a row-by-row basis and as a whole-column analysis, to identify potential issues.
+
+-   **Mandatory Field Check**: For every data element flagged as "mandatory," the script checks if any cells in that column are empty or contain NA values.
+
+-   **Data Type Validation**: The script verifies that the data in each cell conforms to the expected data type defined in the data dictionary. For example, it will flag a character string in a field that is supposed to contain only numeric data.
+
+-   **Out-of-Range Value Check**: For fields with numeric or date data, the script checks if the values fall within a predefined minimum and maximum range.
+
+-   **Coded Value Validation**: For categorical fields (like DropDownList or RadioButton), the script compares each value against a master list of valid codes provided in the data dictionary.
+
+-   **Statistical Outlier Detection**: For numeric fields, the script may perform a statistical check (such as using the Interquartile Range, or IQR) to identify extreme values that might be outliers.
+
+-   **Uncommon Coded Values (Frequency Distribution Check)**: This check is a crucial component for finding potential typos. It is applied to fields with data types like DropDownList, Boolean, RadioButton, and any Text field that is not primarily numeric. The script generates a frequency table of all the values present in a column. It then identifies and flags values that appear an "uncommon" number of times—specifically, less than a defined threshold (e.g., appearing less than 3 times).
+
+4\. Output Reports
+
+After all checks are complete, the script generates two reports to provide a clear and organized summary of the findings.
+
+-   DQ_Issues_Report_Critical_Elements.csv: This is the primary, detailed output report. It is a CSV file that lists every single issue found. For each issue, it provides full context, including the name of the Form, the specific Data Element (column), the row number where the issue was found, the value that triggered the flag, and a clear description of the Issue Type (e.g., "Missing Mandatory Data," "Invalid Coded Value," "Frequency Discrepancy").
+
+-   DQ_Summary_Report.txt: This is a high-level text file that provides an overview of the data quality run. It contains aggregated counts of all the different issue types that were found, the total number of issues identified, and the total number of forms that had at least one issue.
+
+## **Phase 3: Automated Data Ingestion into the Data Warehouse**
+
+With the foundational data prepared and checked, this phase focuses on populating the core tables of the COSMOS database. It is assumed that the user has already created the pre-requisite study_id by filling the study table in the local test database. The ingestion is initially performed on this test version of the COSMOS database, which is a local version.
+
+-   **08_Populate_Subject_Table.R**: This script takes the cleaned subject data and ingests it into the database's subject table. It establishes the foundational structure for all subsequent data.
+
+-   **09_Populate_ClinicalData_VisitType.R**: This script populates the clinicaldata table with descriptive visit type data. It's designed with a deduplication check that allows it to be run multiple times safely. The reason this is important is because **Visit** and **Subject** identify a key unit of analysis in the database subjects table. The Visit numeric identifier in the Subjects table links to the text visit_type in the clinicaldata table. This is a keyword used in many workflows, so it is important to name it correctly as **"Visit_type"**.
+
+-   **10_Populate_ClinicalData_From_RAVE.R**: This is the main ingestion engine. It uses the data_dictionary_elements_EDIT_ME.csv to dynamically identify and ingest all marked clinical variables from the raw RAVE forms into the clinicaldata table.
+
+## **Phase 4: Post-Ingestion Quality Control & Reporting**
+
+The final phase ensures the data has been ingested correctly and provides a vital human-in-the-loop step for final validation.
+
+-   **11_Generate_Manual_QC_Report.R**: This script performs a final quality control check by creating a report of randomly sampled records. This report is specifically designed to facilitate a **critical human-based review**. The user must **manually check** the data in the report against the original RAVE forms to verify that the data has been ingested correctly. This manual cross-referencing provides a high degree of confidence that the data in the warehouse accurately reflects the source.

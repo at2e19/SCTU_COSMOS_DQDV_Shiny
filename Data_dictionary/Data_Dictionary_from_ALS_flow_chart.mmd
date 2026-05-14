@@ -1,0 +1,43 @@
+graph TD
+    subgraph "Input ALS CSVs"
+        direction LR
+        I1[ALS_Forms_to_CSVs.csv]
+        I2[ALS_Data_Elements.csv]
+    end
+
+    I1 --> P1_Load;
+    I2 --> P2_Load;
+
+    subgraph "Process: Forms to CSVs Mapping"
+        P1_Load[Load CSV: ALS_Forms_to_CSVs.csv<br>Expected Columns:<br>- FormName<br>- CSVFileName];
+        P1_Load --> P1_Rename[Rename Columns:<br>FormName -> RAVE_Form_Name<br>CSVFileName -> RAVE_CSV_File_Name];
+        P1_Rename --> P1_Select[Select Columns:<br>RAVE_Form_Name, RAVE_CSV_File_Name];
+        P1_Select --> P1_AddCritical[Add 'Critical' Column NA];
+    end
+
+    subgraph "Process: Data Elements Description"
+        P2_Load[Load CSV: ALS_Data_Elements.csv<br>Expected Columns:<br>- FormName<br>- FieldName<br>- Description<br>- DataType<br>- IsMandatory<br>- CodedValues];
+        P2_Load --> P2_Rename[Rename Columns:<br>FormName -> RAVE_Form_Name<br>FieldName -> Data_Element_Name<br>Description -> Data_Element_Description<br>DataType -> Data_Element_Type<br>IsMandatory -> Is_Mandatory<br>CodedValues -> Allowed_Coded_Values];
+        P2_Rename --> P2_Select[Select Columns:<br>RAVE_Form_Name, Data_Element_Name, Data_Element_Description,<br>Data_Element_Type, Is_Mandatory, Allowed_Coded_Values];
+        P2_Select --> P2_AddCritical[Add 'Critical' Column NA];
+    end
+
+    P1_AddCritical --> S1[Save: data_dictionary_forms_EDIT_ME.csv];
+    P2_AddCritical --> S2[Save: data_dictionary_elements_EDIT_ME.csv];
+
+    S1 --> E[End: Data Dictionary Created];
+    S2 --> E;
+
+    style P1_Load fill:#D4EDDA,stroke:#28A745,stroke-width:2px;
+    style P1_Rename fill:#D4EDDA,stroke:#28A745,stroke-width:2px;
+    style P1_Select fill:#D4EDDA,stroke:#28A745,stroke-width:2px;
+    style P1_AddCritical fill:#D4EDDA,stroke:#28A745,stroke-width:2px;
+
+    style P2_Load fill:#D4EDDA,stroke:#28A745,stroke-width:2px;
+    style P2_Rename fill:#D4EDDA,stroke:#28A745,stroke-width:2px;
+    style P2_Select fill:#D4EDDA,stroke:#28A745,stroke-width:2px;
+    style P2_AddCritical fill:#D4EDDA,stroke:#28A745,stroke-width:2px;
+
+    style S1 fill:#FFF3CD,stroke:#FFC107,stroke-width:2px;
+    style S2 fill:#FFF3CD,stroke:#FFC107,stroke-width:2px;
+    style E fill:#DC3545,stroke:#DC3545,stroke-width:2px,color:#FFFFFF;

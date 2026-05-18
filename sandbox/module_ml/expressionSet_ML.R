@@ -162,25 +162,30 @@ server <- function(input, output) {
   ## append clinical data selected to the expression set object
   ## pData pheno data slot
   dfGetSelectedClinicalData = function(cvChoices, dfPdata, id, db){
-    ## read selected data from database
-    ## append each clinical data to the dfPdata dataframe
     dfRet = dfPdata
+    
     for (i in seq_along(cvChoices)){
       # read selected clinical data for matching omics data from db
       dfCD = cosmos_getAnyTimePointClinicalDataForOmics(db, id, cvChoices[i])  
-      dfCD = dfCD[,c('idOmicsSample', 'idUnit_omics', cvChoices[i])]
-      # merge the new clinical data column with the existing data
-      dfMerged = merge.data.frame(dfPdata, dfCD, by.x='DB_Omics_Sample_id', 
-                                  by.y='idOmicsSample')
-      dfMerged = dfMerged[,c(colnames(dfPdata), cvChoices[i])]
-      if (!identical(dfMerged$DB_Omics_Sample_id, dfRet$DB_Omics_Sample_id)){
-        warning('in dfGetSelectedClinicalData - check for mismatch of omics ids')
+      
+      # Failsafe: If the query returns empty or is missing the column, fill with NA
+      if(nrow(dfCD) == 0 || !(cvChoices[i] %in% colnames(dfCD))) {
+        warning(paste('No clinical data found for:', cvChoices[i]))
+        dfRet[[cvChoices[i]]] <- NA
+        next
       }
-      # some acrobatics to have clean column names
-      cn = colnames(dfRet)
-      dfRet = cbind(dfRet, dfMerged[,cvChoices[i]])
-      colnames(dfRet) = c(cn, cvChoices[i])
+      
+      # Safely match and extract the clinical data using the exact row order of dfRet
+      # This completely avoids merge() sorting bugs and cbind() dimension crashes
+      idx = match(dfRet$DB_Omics_Sample_id, dfCD$idOmicsSample)
+      dfRet[[cvChoices[i]]] <- dfCD[[cvChoices[i]]][idx]
+      
+      # Failsafe warning if any samples didn't get a match
+      if (any(is.na(idx))){
+        warning('in dfGetSelectedClinicalData - some omics IDs had no matching clinical data')
+      }
     }
+    
     return(dfRet)
   }
   

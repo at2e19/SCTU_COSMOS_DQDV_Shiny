@@ -1,6 +1,6 @@
 # Name: 00_cosmosDB_utilities.R
-# Auth: u.niazi@soton.ac.uk
-# Date: 28/05/2024
+# Auth: u.niazi@soton.ac.uk; C.A.K.Roberts@soton.ac.uk
+# Date: 24/04/2025
 # Desc: a collection of utility functions that can be make it easier to query the db
 
 ## copied from https://github.com/uhkniazi/SCTU_COSMIC_DB/blob/d1bc64d3119d99b1107ce0ad62ddd712847bde61/00_cosmosDB_utilities.R#L1
@@ -16,18 +16,16 @@
 ## you can work around it by changing the index of the longer columns to be towards the end of the query
 
 ### log in
-cosmos_login = function(database = 'cosmos_beta'){
-  # connect to cosmic database
+cosmos_login = function(database = 'cosmos_paper_demo'){
+  # connect to MySQL database using RMySQL
   library(DBI)
-  library(odbc)
+  library(RMySQL)
   
-  con = DBI::dbConnect(odbc::odbc(),
-                       driver = "SQL Server",
-                       server = 'sqlatlas.soton.ac.uk',
-                       database = 'cosmos_beta',
-                       uid = rstudioapi::askForPassword("Database user"),
-                       pwd = rstudioapi::askForPassword("Database password"),
-                       Trusted_Connection = "True")
+  con = DBI::dbConnect(RMySQL::MySQL(),
+                       user = rstudioapi::askForPassword("Database user"),
+                       password = rstudioapi::askForPassword("Database password"),
+                       host = '127.0.0.1', # Replace with your MySQL host
+                       dbname = database)
   return(con)
 }
 

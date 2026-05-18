@@ -398,7 +398,7 @@ With the foundational data prepared and checked, this phase focuses on populatin
 
 -   **08_Populate_Subject_Table.R**: This script takes the cleaned subject data and ingests it into the database's subject table. It establishes the foundational structure for all subsequent data.
 
--   **09_Populate_ClinicalData_VisitType.R**: This script populates the clinicaldata table with descriptive visit type data. It's designed with a deduplication check that allows it to be run multiple times safely. The reason this is important is because **Visit** and **Subject** identify a key unit of analysis in the database subjects table. The Visit numeric identifier in the Subjects table links to the text visit_type in the clinicaldata table. This is a keyword used in many workflows, so it is important to name it correctly as **"Visit_type"**.
+-   **09_Populate_ClinicalData_VisitType.R**: This script populates the clinicaldata table with descriptive visit type data. It's designed with a deduplication check that allows it to be run multiple times safely. The reason this is important is because **Visit** and **Subject** identify a key unit of analysis in the database subjects table. The Visit numeric identifier in the Subjects table links to the text visit_type in the clinicaldata table. This is a keyword used in many workflows, so it is important to name it correctly as **"Visit_type"**. Note: A "Description" column is mandatory in the "folders_to_sequence_MANUAL_EDIT.csv" file.
 
 -   **10_Populate_ClinicalData_From_RAVE.R**: This is the main ingestion engine. It uses the data_dictionary_elements_EDIT_ME.csv to dynamically identify and ingest all marked clinical variables from the raw RAVE forms into the clinicaldata table.
 

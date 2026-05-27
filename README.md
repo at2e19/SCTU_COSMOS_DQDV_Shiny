@@ -407,10 +407,12 @@ With the foundational data prepared and checked, this phase focuses on populatin
 The final phase ensures the data has been ingested correctly and provides a vital human-in-the-loop step for final validation.
 
 -   **11_Generate_Manual_QC_Report.R**: This script performs a final quality control check by creating a report of randomly sampled records. This report is specifically designed to facilitate a **critical human-based review**. The user must **manually check** the data in the report against the original RAVE forms to verify that the data has been ingested correctly. This manual cross-referencing provides a high degree of confidence that the data in the warehouse accurately reflects the source.
+-   12_Populate_Dataset.R: Now that the forms have been ingested correctly and the final quality control step has been performed, this short script populates the 'Dataset' table. The script should be edited to reflect the information of the specific dataset being ingested.
+-   13_Level1_Data.R: This script creates an analysis-ready Expression Set Object, combining the processed count matrix with the study data previously ingested into the MySQL database. The final part of this script stores a link to this data within the database itself.
 
 > ***need to add here about scripts 12 and 13***
 
-We are now ready to look at the modules themselves and explore their functionality.
+We are now ready to look at the modules themselves and explore their functionality. For the below example, we have used the publicly available dataset [GSE37250](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE37250), as this provides real-world data that as opposed to the simulated dataset provided in the repository.
 
 ------------------------------------------------------------------------
 

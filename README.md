@@ -410,13 +410,13 @@ The final phase ensures the data has been ingested correctly and provides a vita
 -   12_Populate_Dataset.R: Now that the forms have been ingested correctly and the final quality control step has been performed, this short script populates the 'Dataset' table. The script should be edited to reflect the information of the specific dataset being ingested.
 -   13_Level1_Data.R: This script creates an analysis-ready Expression Set Object, combining the processed count matrix with the study data previously ingested into the MySQL database. The final part of this script stores a link to this data within the database itself.
 
-> ***need to add here about scripts 12 and 13***
+## RShiny Modules
 
 We are now ready to look at the modules themselves and explore their functionality. For the below example, we have used the publicly available dataset [GSE37250](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE37250), as this provides real-world data that as opposed to the simulated dataset provided in the repository.
 
 ------------------------------------------------------------------------
 
-## SQL Query Module
+### SQL Query Module
 
 The SQL query module enables user to search for pre-written, executable queries via natural language. The module utilises an inverted index to marry up keywords with associated queries that researchers can use to explore the data.
 
@@ -450,15 +450,15 @@ If you would like to save any of the data tables you have generated using the qu
 
 ------------------------------------------------------------------------
 
-## Exploratory Analysis Tool
+### Exploratory Analysis Tool
 
 The exploratory analysis tool can use an expression set object selected by the user to perform a number of exploratory data analysis methods as well as differential expression analysis.
 
-### Exploratory Data Analysis
+#### Exploratory Data Analysis
 
 The application can be used to generate low-dimension summary statistic plots of the sample median, mean and variance from high-dimensional omics data stored within an expression set object.
 
-Lets first open the app, and press ‘Browse’ in the top left to find and upload our object, stored as an RDS file. Here we will choose the file provided in the repository.
+Lets first open the app, and press ‘Browse’ in the top left to find and upload our object, stored as an RDS file. Here we will choose the file provided in the 'Data' folder in this repository.
 
 ![](images/clipboard-4043002984.png)
 
@@ -488,7 +488,7 @@ Hierarchical clustering shows how points in our data are grouped together based 
 
 ![](images/clipboard-3399704961.png)
 
-### Differential Expression (DE) Analysis
+#### Differential Expression (DE) Analysis
 
 This part of the application uses the Limma package to perform linear modelling on the omics data and display a volcano plot. We can also run Random Forest using our selected Clinical Data for Feature Importance.
 

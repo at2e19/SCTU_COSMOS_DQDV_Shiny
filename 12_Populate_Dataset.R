@@ -3,7 +3,7 @@
 # Desc: Populate first table in MySQL database before inputting Level 1 data.
 # Date: 18-May-2026
 
-# 1. Define the dataset metadata
+## Define the dataset metadata
 # We omit 'idDataset' so MySQL can auto-increment it.
 # We are using Study_idStudy = 1
 dfDataset <- data.frame(
@@ -25,7 +25,7 @@ dbWriteTable(
   row.names = FALSE     # Prevents R from adding a messy row name column
 )
 
-# 3. Verify the insertion and fetch the generated idDataset
+##  Verify the insertion and fetch the generated idDataset
 dbGetQuery(con, "SELECT * FROM dataset")
 
 #################################################################################

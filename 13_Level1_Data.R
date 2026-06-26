@@ -159,8 +159,6 @@ dbDisconnect(con)
 
 cwd = getwd()
 
-library(DBI)
-library(RMySQL)
 library(Biobase)
 
 con = dbConnect(MySQL(), 

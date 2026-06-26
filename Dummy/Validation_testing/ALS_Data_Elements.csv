@@ -1,0 +1,22 @@
+FormName,FieldName,Description,DataType,IsMandatory,CodedValues
+default,projectid,Project ID,String,Yes,
+default,Subject,Subject ID,String,Yes,
+default,SiteNumber,Site Number,Integer,Yes,
+default,RecordDate,Record Date,DateTime,Yes,
+default,NOW1_RAW,Visit Date (Raw),String,Yes,
+ie_2,Subject,Subject ID,String,Yes,
+ie_2,IEPROT,Protocol Version,String,Yes,
+ie_2,IEYN,Criteria Met?,String,Yes,"Yes, No"
+ie_2,IETESTCD,Criteria Code,String,Yes,
+ie_2,IETEST,Criteria Description,String,Yes,
+ie_2,IEDAT_RAW,Assessment Date,String,Yes,
+eos,Subject,Subject ID,String,Yes,
+eos,DSDECOD,Disposition Event,String,Yes,"COMPLETED, ADVERSE EVENT, WITHDRAWAL BY SUBJECT"
+eos,DSDETERM,Disposition Term,String,Yes,
+eos,DSOT,Other Reason Specify,String,No,
+eos,DSDAT_RAW,End of Study Date,String,Yes,
+ae,Subject,Subject ID,String,Yes,
+ae,AETERM,Adverse Event Term,String,Yes,
+ae,AESEV,Severity,String,Yes,"MILD, MODERATE, SEVERE"
+ae,AEREL,Causality / Relationship,String,Yes,"NOT RELATED, POSSIBLY RELATED, RELATED"
+ae,AESTDAT_RAW,AE Start Date,String,Yes,

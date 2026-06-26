@@ -1,11 +1,11 @@
 # Name: config.R ---
 # Auth: u.niazi@soton.ac.uk
 # Date: 21/10/2025
-# Desc: Centralized configuration file for all R scripts for NERO Trial
+# Desc: Centralized configuration file for all R scripts for Fake Trial
 
 # Base working directory
 # IMPORTANT: Change this to your project's base directory
-base_dir <- '/Volumes/13 Bioinformatics data sharing/Stats data dump/Charlie_Roberts/Dummy' 
+base_dir <- 'Dummy/' 
 
 ### For some trials subject id has some prefix letters - remove those and leave only numbers
 ### otherwise initialise as empty string and check in later scripts

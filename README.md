@@ -50,17 +50,19 @@ Once downloaded, you will need to set up a new connection. This can be done by p
 
 ![](images/clipboard-2469758541.png){alt=""}
 
-Once you have this connection set up, you can use the ‘create_database_demo.sql’ file to populate the database. You first will need to click the icon for ‘open’ in MySQL Workbench (this is the second icon from the left) and navigate to the sql file you want to open.
+Once you have this connection set up, you can use the ‘`create_database_demo_GSE37250.sql`’ file to populate the database. This already contains publicly available data that will be used for the Shiny tutorials further down in this readme. You first will need to click the icon for ‘open’ in MySQL Workbench (this is the second icon from the left) and navigate to the sql file you want to open.
 
-![](images/clipboard-1559246423.png){alt=""}
+A blank schema file has also been provided (`create_database_demo.sql)` should you wish to use this instead for your own work.
+
+![](images/clipboard-3584927869.png)
 
 If you now execute the open script (shift+control/cmd+enter), you will create the database called ‘cosmos_paper_demo’.
 
-![](images/clipboard-1122016327.png){alt=""}
+![](images/clipboard-3187760056.png)
 
-If you have done everything correctly, you will now see the database in your schema tab on the left hand side, with the appropriate tables populated.
+If you have done everything correctly, you will now see the database in your schema tab on the left hand side, with the appropriate tables populated (depending on the schema used).
 
-![](images/clipboard-3117757843.png){alt=""}
+![](images/clipboard-1881489504.png)
 
 ### Required Packages
 
@@ -100,6 +102,8 @@ invisible(lapply(required_packages, function(pkg) suppressPackageStartupMessages
 ## Data Quality and Data Validation (DQ&DV)
 
 The below provides a comprehensive, high-level overview of the COSMOS automated data pipeline. It details the complete process, from the initial **discovery and quality assessment** of raw data to its final ingestion and subsequent quality control checks. While the current pipeline is specifically configured for **RAVE data dumps from clinical studies**, its modular design means it can be readily adapted to handle other machine-readable sources. The pipeline is designed to be a repeatable and robust system for moving data from a source (data lake) to a destination (data warehouse).
+
+Some demo data has been provided should you wish to test the pipeline to understand how it works visually. This can all be found in the 'Dummy' folder and is currently what the `config.R` file points to. The file contents are basic to give you an idea of what outputs to expect from each script.
 
 ## **Phase 1: Foundational Setup & Automated Data Discovery**
 

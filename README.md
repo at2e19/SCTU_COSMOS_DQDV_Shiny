@@ -16,7 +16,7 @@ This added functionality to the COSMOS ecosystem allows the infrastructure to br
 
 All Shiny apps require the user to have R and Rstudio downloaded and installed. To download the R programming language, visit [The Comprehensive R Archive Network](https://cran.r-project.org/) and download and install the latest distribution for your operating system.
 
-![](images/clipboard-1583914630.png){alt=""}
+![](images/clipboard-1583914630.png)
 
 For example, as a Windows user, you would select ‘Download R for Windows’, then click ‘base’ as below:
 

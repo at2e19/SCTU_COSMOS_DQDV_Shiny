@@ -46,11 +46,11 @@ The repository also contains a script to set up a test MySQL database, as well a
 
 To download MySQL Workbench, the official graphical user interface tool for MySQL, visit [this link](https://dev.mysql.com/downloads/workbench/) and download the latest release for your operating system.
 
-![](images/clipboard-347655468.png){alt=""}
+![](images/clipboard-347655468.png)
 
 Once downloaded, you will need to set up a new connection. This can be done by pressing the ‘+’ as below and filling out the necessary details (such as naming your connection). For any problems with this process, along with a deeper walk through of the MySQL Workbench interface, it is advisable to check the User Manual [here](#0)
 
-![](images/clipboard-2469758541.png){alt=""}
+![](images/clipboard-2469758541.png)
 
 Once you have this connection set up, you can use the ‘`create_database_demo_GSE37250.sql`’ file to populate the database. This already contains publicly available data that will be used for the Shiny tutorials further down in this readme. You first will need to click the icon for ‘open’ in MySQL Workbench (this is the second icon from the left) and navigate to the sql file you want to open.
 

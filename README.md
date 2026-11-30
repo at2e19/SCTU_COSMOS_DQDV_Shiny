@@ -1,14 +1,14 @@
 # COSMOS: **a FAIR-aligned infrastructure for clinical trial data validation, warehousing and interactive analysis**
 
 Manuscript under revision following peer review at Bioinformatics Advances.
-Previous paper in this series (<https://doi.org/10.1177/17407745241304331>)\
+Previous paper in this series published in Society for Clinical Trials (<https://doi.org/10.1177/17407745241304331>)\
 Repository for previous paper (<https://github.com/uhkniazi/SCTU_SQLDB_Supplementary>)
 
 ## Introduction
 
 The below material will act as a working practice document for the use of the Data Quality and Data Validation (DQ&DV) pipeline as well as the Shiny Applications that work in tandem with the COSMOS database.
 
-This added functionality to the COSMOS ecosystem allows the infrastructure to bridge database management, data validation and visualisation to aid in scientific discovery and translational research. A further explanation of the database structure can be found [here](#0), along with a link to the published paper in Society for Clinical Trials.
+This added functionality to the COSMOS ecosystem allows the infrastructure to bridge database management, data validation and visualisation to aid in scientific discovery and translational research. A further explanation of the database structure can be found in the previous paper's repository (<https://github.com/uhkniazi/SCTU_SQLDB_Supplementary>).
 
 ## Pre-Requisites
 

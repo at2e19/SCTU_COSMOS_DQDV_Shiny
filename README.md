@@ -6,7 +6,7 @@ Repository for the previous paper: [View GitHub repository](https://github.com/u
 
 ## Introduction
 
-The below material will act as a working practice document for the use of the Data Quality and Data Validation (DQ&DV) pipeline as well as the Shiny Applications that work in tandem with the COSMOS database.
+The below material will act as a working practice document for the use of the Data Quality and Data Validation (DQ&DV) pipeline as well as the Shiny Applications that work in tandem with the Clinical Omics System for Metadata and Outcome Storage (COSMOS) database.
 
 This added functionality to the COSMOS ecosystem allows the infrastructure to bridge database management, data validation and visualisation to aid in scientific discovery and translational research. A further explanation of the database structure can be found in the previous paper's [GitHub repository](https://github.com/uhkniazi/SCTU_SQLDB_Supplementary).
 

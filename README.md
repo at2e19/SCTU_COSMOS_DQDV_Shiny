@@ -1,6 +1,6 @@
 # COSMOS: **a FAIR-aligned infrastructure for clinical trial data validation, warehousing and interactive analysis**
 
-Manuscript under review in ...\
+Manuscript under revision following peer review at Bioinformatics Advances.
 Previous paper in this series (<https://doi.org/10.1177/17407745241304331>)\
 Repository for previous paper (<https://github.com/uhkniazi/SCTU_SQLDB_Supplementary>)
 
@@ -14,27 +14,29 @@ This added functionality to the COSMOS ecosystem allows the infrastructure to br
 
 ### Downloading and Installing R and RStudio
 
-All Shiny apps require the user to have R and Rstudio downloaded and installed. To download the R programming language, visit [The Comprehensive R Archive Network](https://cran.r-project.org/) and download and install the latest distribution for your operating system.
+All Shiny apps require the user to have R and Rstudio downloaded and installed. 
 
-![](images/clipboard-1583914630.png){alt=""}
+To download the R programming language, visit [The Comprehensive R Archive Network](https://cran.r-project.org/) and download and install the latest distribution for your operating system.
 
-For example, as a Windows user, you would select ‘Download R for Windows’, then click ‘base’ as below:
+![](images/clipboard-1583914630.png)
 
-![](images/clipboard-950191346.png){alt=""}
+For example, Windows users should select Download R for Windows, followed by base, as shown below:
+
+![](images/clipboard-950191346.png)
 
 Finally you will select ‘Download R-4.5 for Windows’ or whichever the most recent distribution is which will be displayed on this page.
 
-![](images/clipboard-2013243176.png){alt=""}
+![](images/clipboard-2013243176.png)
 
 To run the R shiny code, it is beneficial to have a graphical user interface. For this example we use (and recommend) RStudio which can be downloaded from [here](https://posit.co/downloads/) for free.
 
 To install, follow the instructions to download the installer - first press ‘Download RStudio’
 
-![](images/clipboard-589379295.png){alt=""}
+![](images/clipboard-589379295.png)
 
 This will take you to a separate webpage, where you want to install the Desktop application for your required operating system:
 
-![](images/clipboard-3443378578.png){alt=""}
+![](images/clipboard-3443378578.png)
 
 Once installed, RStudio can be opened like any other program you have already installed on your computer.
 

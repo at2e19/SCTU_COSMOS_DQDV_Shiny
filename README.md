@@ -1,8 +1,8 @@
 # COSMOS: **a FAIR-aligned infrastructure for clinical trial data validation, warehousing and interactive analysis**
 
-Manuscript under revision following peer review at Bioinformatics Advances.
-Previous paper in this series published in Society for Clinical Trials (<https://doi.org/10.1177/17407745241304331>)\
-Repository for previous paper (<https://github.com/uhkniazi/SCTU_SQLDB_Supplementary>)
+Manuscript under revision following peer review at *Bioinformatics Advances*.  
+Previous paper in this series published in *Society for Clinical Trials*: [View publication](https://doi.org/10.1177/17407745241304331)  
+Repository for the previous paper: [View GitHub repository](https://github.com/uhkniazi/SCTU_SQLDB_Supplementary)
 
 ## Introduction
 

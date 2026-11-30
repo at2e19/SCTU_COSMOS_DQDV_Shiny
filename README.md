@@ -40,9 +40,24 @@ On the following page, download the RStudio Desktop installer appropriate for yo
 
 Once installed, RStudio can be opened like any other application on your computer.
 
-### Setting Up the Empty Database
+### Downloading MySQL and Setting Up the Empty Database
 
 The repository also contains a script to set up a test MySQL database, as well as demo data for demonstration purposes.
+
+For this, MySQL Server (where the database runs) and MySQL Workbench (the graphical tool used to interact with the server) should be setup.
+
+Download MySQL from the [official MySQL downloads page](https://dev.mysql.com/downloads/).  
+
+Run the installer and select **MySQL Server** for installation. Once installation is complete, follow the MySQL Configurator steps to configure the server.
+
+During configuration:
+
+1. Configure MySQL Server as a local server instance.
+2. Keep the default MySQL port unless another port is required on your system.
+3. Set and securely record the password for the MySQL `root` account.
+4. Complete the configuration and confirm that the MySQL service starts successfully.
+
+The database can subsequently be accessed and managed through MySQL Workbench.
 
 To download MySQL Workbench, the official graphical user interface tool for MySQL, visit [this link](https://dev.mysql.com/downloads/workbench/) and download the latest release for your operating system.
 

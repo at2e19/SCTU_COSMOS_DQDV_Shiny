@@ -8,7 +8,7 @@ Repository for previous paper (<https://github.com/uhkniazi/SCTU_SQLDB_Supplemen
 
 The below material will act as a working practice document for the use of the Data Quality and Data Validation (DQ&DV) pipeline as well as the Shiny Applications that work in tandem with the COSMOS database.
 
-This added functionality to the COSMOS ecosystem allows the infrastructure to bridge database management, data validation and visualisation to aid in scientific discovery and translational research. A further explanation of the database structure can be found [here](#0), along with a link to the published paper in SCT.
+This added functionality to the COSMOS ecosystem allows the infrastructure to bridge database management, data validation and visualisation to aid in scientific discovery and translational research. A further explanation of the database structure can be found [here](#0), along with a link to the published paper in Society for Clinical Trials.
 
 ## Pre-Requisites
 
@@ -24,21 +24,21 @@ For example, Windows users should select Download R for Windows, followed by bas
 
 ![](images/clipboard-950191346.png)
 
-Finally you will select ‘Download R-4.5 for Windows’ or whichever the most recent distribution is which will be displayed on this page.
+Finally, select Download R-4.5 for Windows, or whichever version is displayed as the most recent distribution.
 
 ![](images/clipboard-2013243176.png)
 
-To run the R shiny code, it is beneficial to have a graphical user interface. For this example we use (and recommend) RStudio which can be downloaded from [here](https://posit.co/downloads/) for free.
+To run the R shiny applications, download RStudio. RStudio Desktop can be downloaded for free from [here](https://posit.co/downloads/).
 
-To install, follow the instructions to download the installer - first press ‘Download RStudio’
+To install RStudio, follow the instructions on the website and select ‘Download RStudio’.
 
 ![](images/clipboard-589379295.png)
 
-This will take you to a separate webpage, where you want to install the Desktop application for your required operating system:
+On the following page, download the RStudio Desktop installer appropriate for your operating system.
 
 ![](images/clipboard-3443378578.png)
 
-Once installed, RStudio can be opened like any other program you have already installed on your computer.
+Once installed, RStudio can be opened like any other application on your computer.
 
 ### Setting Up the Empty Database
 

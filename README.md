@@ -46,9 +46,15 @@ The repository also contains a script to set up a test MySQL database, as well a
 
 For this, MySQL Server (where the database runs) and MySQL Workbench (the graphical tool used to interact with the server) should be setup.
 
-Download MySQL from the [official MySQL downloads page](https://dev.mysql.com/downloads/).  
+Download MySQL from the [official MySQL downloads page](https://dev.mysql.com/downloads/).
+
+  
+![](images/Screenshot%202026-12-10%20at%2015.19.20.png)
 
 Run the installer and select **MySQL Server** for installation. Once installation is complete, follow the MySQL Configurator steps to configure the server.
+
+
+![](images/Screenshot%202026-12-10%20at%2015.30.20.png)
 
 During configuration:
 

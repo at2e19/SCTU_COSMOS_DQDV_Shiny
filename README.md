@@ -10,6 +10,8 @@ The below material will act as a working practice document for the use of the Da
 
 This added functionality to the COSMOS ecosystem allows the infrastructure to bridge database management, data validation and visualisation to aid in scientific discovery and translational research. A further explanation of the database structure can be found in the previous paper's [GitHub repository](https://github.com/uhkniazi/SCTU_SQLDB_Supplementary).
 
+All code has been developed and tested with R 4.6.1 and Bioconductor 3.23 on macOS 26.7.3 (Apple Silicon) using MySQL Community Server 26.10.0. Package dependencies have been listed further down in this document, with required versions specified in the code snippet.
+
 ## Pre-Requisites
 
 ### Downloading and Installing R and RStudio
@@ -93,11 +95,17 @@ Before we are able to run the DQ&DV pipeline or either of the included RShiny mo
 
 ```         
 # List of required packages
-required_packages <- c("shiny", "DT", "RMySQL", "DBI", 
-                       "ggplot2", "randomForest", "MASS", 
-                       "shinyWidgets", "ROCR", "tree", "carData",
-                       "dendextend", "DBI", "ROCR", "methods",
-                       "car", "LearnBayes")
+required_packages <- c("DBI",           # 1.4.0
+                       "RMySQL",        # 0.11.3
+                       "odbc",          # 1.7.2
+                       "shiny",         # 1.16.0
+                       "DT",            # 0.34.0
+                       "shinyWidgets",  # 0.9.1
+                       "plotly",        # 4.12.1
+                       "rstudioapi",    # 0.19.0
+                       "base64enc",     # 0.1.6
+                       "downloader",    # 0.4.1
+                       "MASS")          # 7.3.66
 
 # Install missing packages
 missing_packages <- required_packages[!(required_packages %in% installed.packages()[,"Package"])]
@@ -111,7 +119,9 @@ if (!requireNamespace("BiocManager", quietly = TRUE)) {
   install.packages("BiocManager")
 }
 
-bioconductor_packages <- c("limma", "Biobase")
+bioconductor_packages <- c("Biobase",       # 2.72.0
+                           "BiocGenerics",  # 0.58.1
+                           "limma")         # 3.68.5
 for (pkg in bioconductor_packages) {
   if (!pkg %in% installed.packages()[,"Package"]) {
     BiocManager::install(pkg)
@@ -445,9 +455,19 @@ We are now ready to look at the modules themselves and explore their functionali
 
 ### SQL Query Module
 
-The SQL query module enables user to search for pre-written, executable queries via natural language. The module utilises an inverted index to marry up keywords with associated queries that researchers can use to explore the data.
+The SQL query module (which can be found under `sandbox/Module_Query/Cosmos_query_app.R`) enables user to search for pre-written, executable queries via natural language. The module utilises an inverted index to marry up keywords with associated queries that researchers can use to explore the data.
 
-When you run the app, you will be prompted to enter the Username and Password associated with the COSMOS database. In this case, it will be the information found on the instance you are running locally on MySQLWorkbench. This will usually be your username on your machine, or ‘root’ along with the password you use to access your local machine.
+When you run the app, you will be prompted to enter the Username and Password associated with the COSMOS database. In this case, it will be the information found on the instance you are running locally on MySQLWorkbench. This will usually be your username on your machine, or ‘root’ along with the password you use to access your local machine. If you run into an error such as below:
+```{output}
+Warning message:
+In file(filename, "r", encoding = encoding) :
+  cannot open file 'globals.R': No such file or directory
+```
+
+Please run the file from the project root:
+```{r}
+shiny::runApp("sandbox/module_ml/Cosmos_query_app.R")
+```
 
 Once open, the query tool will look like this:
 
@@ -479,7 +499,15 @@ If you would like to save any of the data tables you have generated using the qu
 
 ### Exploratory Analysis Tool
 
-The exploratory analysis tool can use an expression set object selected by the user to perform a number of exploratory data analysis methods as well as differential expression analysis.
+The exploratory analysis tool can use an expression set object selected by the user to perform a number of exploratory data analysis methods as well as differential expression analysis. As for the Query module, this can be found under `sandbox/module_ml/expressionSet_ML.R`. As before, if running the script flags any errors, please run from the project root:
+
+```{r}
+shiny::runApp("sandbox/module_ml/expressionSet_ML.R")
+```
+
+
+
+
 
 #### Exploratory Data Analysis
 
@@ -517,7 +545,8 @@ Hierarchical clustering shows how points in our data are grouped together based 
 
 #### Differential Expression (DE) Analysis
 
-This part of the application uses the Limma package to perform linear modelling on the omics data and display a volcano plot. We can also run Random Forest using our selected Clinical Data for Feature Importance.
+
+This part of the application uses the `limma` package to perform linear modelling on the omics data and display a volcano plot. We can also run Random Forest using our selected Clinical Data for Feature Importance.
 
 If we press ‘10: Fit Linear Model’ we will be prompted to select two levels to compare - for our example lets choose ATB and LTB.
 

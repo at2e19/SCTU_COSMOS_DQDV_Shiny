@@ -101,6 +101,7 @@ CREATE TABLE `datalevel1` (
 
 LOCK TABLES `datalevel1` WRITE;
 /*!40000 ALTER TABLE `datalevel1` DISABLE KEYS */;
+INSERT INTO `datalevel1` (`Dataset_idDataset`,`FileName`,`Type`,`Location`,`ProcessingSteps`) VALUES (4,'GSE37250_dataID_4.rds','R expression set object','Data','Demo subset of GSE37250: 2000 features, 100 samples');
 /*!40000 ALTER TABLE `datalevel1` ENABLE KEYS */;
 UNLOCK TABLES;
 

@@ -1,0 +1,7 @@
+"Folder_Name","Sequence","Description"
+"SCR",1,"Screening"
+"BL",2,"Baseline"
+"WK4",3,"Week 4"
+"WK12",4,"Week 12"
+"UNS",5,"Unscheduled"
+"EOS",6,"End of Study"

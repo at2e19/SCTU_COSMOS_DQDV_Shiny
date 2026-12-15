@@ -95,17 +95,17 @@ Before we are able to run the DQ&DV pipeline or either of the included RShiny mo
 
 ```         
 # List of required packages
-required_packages <- c("DBI",           # 1.4.0
-                       "RMySQL",        # 0.11.3
-                       "odbc",          # 1.7.2
-                       "shiny",         # 1.16.0
-                       "DT",            # 0.34.0
-                       "shinyWidgets",  # 0.9.1
-                       "plotly",        # 4.12.1
-                       "rstudioapi",    # 0.19.0
-                       "base64enc",     # 0.1.6
-                       "downloader",    # 0.4.1
-                       "MASS")          # 7.3.66
+required_packages <- c("DBI"          = "1.4.0",
+                       "RMySQL"       = "0.11.3",
+                       "odbc"         = "1.7.2",
+                       "shiny"        = "1.16.0",
+                       "DT"           = "0.34.0",
+                       "shinyWidgets" = "0.9.1",
+                       "plotly"       = "4.12.1",
+                       "rstudioapi"   = "0.19.0",
+                       "base64enc"    = "0.1-6",
+                       "downloader"   = "0.4.1",
+                       "MASS"         = "7.3-66")
 
 # Install missing packages
 missing_packages <- required_packages[!(required_packages %in% installed.packages()[,"Package"])]
@@ -119,12 +119,12 @@ if (!requireNamespace("BiocManager", quietly = TRUE)) {
   install.packages("BiocManager")
 }
 
-bioconductor_packages <- c("Biobase",       # 2.72.0
-                           "BiocGenerics",  # 0.58.1
-                           "limma")         # 3.68.5
+bioconductor_packages <- c("Biobase"      = "2.72.0",
+                           "BiocGenerics" = "0.58.1",
+                           "limma"        = "3.68.5")
 for (pkg in bioconductor_packages) {
   if (!pkg %in% installed.packages()[,"Package"]) {
-    BiocManager::install(pkg)
+    BiocManager::install(pkg, version = "3.23", update = FALSE, ask = FALSE)
   }
 }
 
@@ -136,7 +136,7 @@ invisible(lapply(required_packages, function(pkg) suppressPackageStartupMessages
 
 The below provides a comprehensive, high-level overview of the COSMOS automated data pipeline. It details the complete process, from the initial **discovery and quality assessment** of raw data to its final ingestion and subsequent quality control checks. While the current pipeline is specifically configured for **RAVE data dumps from clinical studies**, its modular design means it can be readily adapted to handle other machine-readable sources. The pipeline is designed to be a repeatable and robust system for moving data from a source (data lake) to a destination (data warehouse).
 
-Some demo data has been provided should you wish to test the pipeline to understand how it works visually. This can all be found in the 'Dummy' folder and is currently what the `config.R` file points to. The file contents are basic to give you an idea of what outputs to expect from each script.
+The demo data in the `Dummy` folder (which `config.R` points to) is a synthetic, RAVE-style export of a fictional three-site trial: 60 subjects, seven eCRF forms and six visits. Fifty known data errors have been deliberately injected so you can see what each script detects. See [Synthetic validation dataset with known errors](#synthetic-validation-dataset-with-known-errors) for details.
 
 ## **Phase 1: Foundational Setup & Automated Data Discovery**
 
@@ -152,7 +152,7 @@ This crucial script processes raw data from four key RAVE form CSV files to crea
 
 -   Primary Record (default.csv): Contains foundational subject information, including the unique Subject_ID.
 
--   Eligibility (ie.csv): Provides details on a subject's eligibility status.
+-   Eligibility (ie_2.csv): Provides details on a subject's eligibility status.
 
 -   Randomisation (rd.csv): (If applicable) Contains randomization date and treatment arm.
 
@@ -224,6 +224,8 @@ The script produces two primary output files, saved in a designated directory. T
 -   data_dictionary_forms_EDIT_ME.csv: A map of RAVE forms to their corresponding CSV filenames.
 
 -   data_dictionary_elements_EDIT_ME.csv: A comprehensive dictionary of all data elements.
+
+> **Important:** this script overwrites its `_EDIT_ME` / `_MANUAL_EDIT` output each time it is run. Complete the manual edit before running any later scripts. Later scripts do not check that the edit has been done, and will either stop with an error or silently use the unedited file.
 
 ### **Detailed Logic: Subject-Folder Pair Extraction and Sequencing (03_subject_folder_pairs.R)**
 
@@ -403,6 +405,14 @@ The script requires the following three input files to function correctly:
 
 -   Any min/max range constraints for numeric or date fields.
 
+**Data dictionary conventions required by this script**
+
+-   `Is_Mandatory` must be `Y` or `TRUE`; any other value disables the mandatory-field check.
+-   `Data_Element_Type` must be one of `Integer`, `Numeric`, `Decimal`, `DateTime`, `Text`, `DropDownList`, `RadioButton` or `Boolean`. Fields with other types (e.g. `String`) receive no type, range or coded-value checks.
+-   `Allowed_Coded_Values` must be separated by `;` or `/`. Comma-separated lists are not checked.
+-   `RAVE_Form_Name` must match the CSV file name without the extension (e.g. `vs` for `vs.csv`).
+-   Do not mark free-text identifiers (e.g. `Subject`) as Critical, because every unique value would be flagged as an uncommon value.
+
 -   **RAVE Export CSVs**: These are the actual data files exported from Medidata RAVE (e.g., AE.csv, DM.csv). The script expects these files to be located in a specific directory so it can load and validate them against the data dictionary rules.
 
 3\. Data Quality Checks Performed
@@ -425,13 +435,22 @@ The script performs a series of checks, both on a row-by-row basis and as a whol
 
 After all checks are complete, the script generates two reports to provide a clear and organized summary of the findings.
 
--   DQ_Issues_Report_Critical_Elements.csv: This is the primary, detailed output report. It is a CSV file that lists every single issue found. For each issue, it provides full context, including the name of the Form, the specific Data Element (column), the row number where the issue was found, the value that triggered the flag, and a clear description of the Issue Type (e.g., "Missing Mandatory Data," "Invalid Coded Value," "Frequency Discrepancy").
+-   DQ_Issues_Report_Critical_Elements.csv: The primary, detailed output report. One row per issue, giving the Subject, Form, Data Element, Folder, the value that triggered the flag and the Issue Type (e.g. "Missing Mandatory Data", "Invalid Coded Value"). A single value can generate more than one row if it fails more than one check.
+-   A summary of issue counts by type, by data element and by subject is written to `process_log.txt` and `process_report.html`.
 
 -   DQ_Summary_Report.txt: This is a high-level text file that provides an overview of the data quality run. It contains aggregated counts of all the different issue types that were found, the total number of issues identified, and the total number of forms that had at least one issue.
 
 ## **Phase 3: Automated Data Ingestion into the Data Warehouse**
 
-With the foundational data prepared and checked, this phase focuses on populating the core tables of the COSMOS database. It is assumed that the user has already created the pre-requisite study_id by filling the study table in the local test database. The ingestion is initially performed on this test version of the COSMOS database, which is a local version.
+With the foundational data prepared and checked, this phase populates the core tables of the COSMOS database. Before running these scripts, create the study record manually in MySQL Workbench, this instruction is also found at the top of script 08:
+
+```sql
+USE cosmos_paper_demo;
+INSERT INTO `study` (`idStudy`, `StudyName`, `Disease`, `Treatment`)
+VALUES (1, 'FAKE Trial', 'Oncology', 'Investigational Drug');
+```
+
+The `study_id` variable at the top of scripts 08–11 and 13 must match this `idStudy`. If the study does not exist, MySQL rejects the rows silently. Script 08 then reports a failed row count and later scripts stop with an error.
 
 -   **08_Populate_Subject_Table.R**: This script takes the cleaned subject data and ingests it into the database's subject table. It establishes the foundational structure for all subsequent data.
 
@@ -444,8 +463,49 @@ With the foundational data prepared and checked, this phase focuses on populatin
 The final phase ensures the data has been ingested correctly and provides a vital human-in-the-loop step for final validation.
 
 -   **11_Generate_Manual_QC_Report.R**: This script performs a final quality control check by creating a report of randomly sampled records. This report is specifically designed to facilitate a **critical human-based review**. The user must **manually check** the data in the report against the original RAVE forms to verify that the data has been ingested correctly. This manual cross-referencing provides a high degree of confidence that the data in the warehouse accurately reflects the source.
--   12_Populate_Dataset.R: Now that the forms have been ingested correctly and the final quality control step has been performed, this short script populates the 'Dataset' table. The script should be edited to reflect the information of the specific dataset being ingested.
--   13_Level1_Data.R: This script creates an analysis-ready Expression Set Object, combining the processed count matrix with the study data previously ingested into the MySQL database. The final part of this script stores a link to this data within the database itself.
+-   **12_Populate_Dataset.R**: Now that the forms have been ingested correctly and the final quality control step has been performed, this short script populates the `dataset` table. The script should be edited to reflect the information of the specific dataset being ingested. Run once per dataset, as each run will add a new row.
+-   **13_Level1_Data.R**: This script creates an analysis-ready ExpressionSet Object, combining the processed count matrix with the study data previously ingested into the MySQL database. The final part of this script stores a link to this data within the database itself in the `datalevel1` table. This script should only be run once per dataset as it appends rows.
+
+## Synthetic validation dataset with known errors
+
+To highlight what the pipeline can and cannot detect, the demo data contains 50 deliberately injected errors with a known ground truth.
+
+| File | Contents |
+|---|---|
+| `Dummy/generate_synthetic_trial.R` | Rebuilds the demo dataset (seeded) |
+| `Dummy/example/` | RAVE-style exports: `default`, `ie_2`, `dm`, `rd`, `vs`, `ae`, `eos` |
+| `Dummy/ground_truth/injected_errors_key.csv` | Answer key: one row per injected error, with the script and issue type expected to detect it |
+| `Dummy/manual_edit_reference/` | The completed versions of the manual-edit files (Critical/COSMOS flags, visit sequence) |
+
+To regenerate the data, run from the project root:
+
+```r
+source("Dummy/generate_synthetic_trial.R")
+```
+
+**Running the demo**
+
+1. Run `01` and `02`. Then copy both `data_dictionary_*_EDIT_ME.csv` files from `Dummy/manual_edit_reference/` into `Dummy/Validation_testing/` (this stands in for the manual edit).
+2. Run `03`. Inspect `folders_to_sequence_MANUAL_EDIT.csv`, then copy in the reference version.
+3. Run `04`, `05` and `06`.
+4. Create the study record (see Phase 3), then run `08` to `13`.
+
+**Expected results**
+
+| Script | Expected detections |
+|---|---|
+| 01 | 1 duplicate subject removed; 2 subjects randomised before eligibility; 2 with End of Study before randomisation; 1 screen failure with a randomisation date. A warning about duplicate eligibility rows is also expected, because `ie_2` has one row per criterion. |
+| 03 | The mistyped visit code `WK04` appears alongside `WK4` |
+| 04 / 05 | Warning that `WK04` is not in the visit sequence; missing Week 12 visits for 3 subjects; near-empty Week 4 visits for 2 subjects |
+| 06 | 45 issue rows covering all 35 injected field-level errors, with no false positives |
+| 10 | Row-count failure for form `vs` (5 values from the `WK04` visit are not loaded) |
+
+**Scope of the automated checks** 
+The automated checks validate individual fields and subject-level status. They do not compare values across forms or across fields. The following are therefore **outside their scope** and still require manual or protocol-specific review. They are included in the demo as negative controls (see `injected_errors_key.csv`):
+
+-   dates that are inconsistent across forms (e.g. an adverse event starting before consent)
+-   values that are inconsistent across fields (e.g. age vs. date of birth)
+-   values that are wrong but plausible (e.g. a weight of 87.4 kg recorded instead of 78.4 kg).
 
 ## RShiny Modules
 

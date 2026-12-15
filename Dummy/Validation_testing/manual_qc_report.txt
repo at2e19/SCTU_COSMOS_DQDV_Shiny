@@ -1,0 +1,11 @@
+Log file for data pipeline created on 2026-12-15 16:42:50
+
+
+--- Log for script run at 2026-12-15 16:46:23 ---
+ [2026-12-15 16:46:20] INFO: Attempting to connect to the database...
+[2026-12-15 16:46:23] INFO: Loaded elements dictionary from: Dummy//Validation_testing//data_dictionary_elements_EDIT_ME.csv
+[2026-12-15 16:46:23] INFO: Fetching all available clinical variables from the database...
+[2026-12-15 16:46:23] INFO: Filtered out variables with fewer than 5 records.
+[2026-12-15 16:46:23] INFO: Selected 5 variables for manual QC.
+[2026-12-15 16:46:23] INFO: Selected variables: DIABP, DSDECOD, SEX, AGE, TEMP
+[2026-12-15 16:46:23] INFO: Manual QC report successfully generated and saved to: Dummy//Validation_testing//manual_qc_report.csv

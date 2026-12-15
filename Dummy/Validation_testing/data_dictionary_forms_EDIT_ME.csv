@@ -1,5 +1,8 @@
-RAVE_Form_Name,RAVE_CSV_File_Name,Critical
-default,default,NA
-ie_2,ie_2,NA
-eos,eos,NA
-ae,ae,NA
+"RAVE_Form_Name","RAVE_CSV_File_Name","Critical"
+"default","default","Y"
+"ie_2","ie_2","Y"
+"dm","dm","Y"
+"rd","rd","Y"
+"vs","vs","Y"
+"ae","ae","Y"
+"eos","eos","Y"

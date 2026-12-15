@@ -1,0 +1,233 @@
+Log file for data pipeline created on 2026-12-15 15:51:08
+
+
+--- Log for script run at 2026-12-15 15:51:08 ---
+ [2026-12-15 15:51:08] INFO: Loading default.csv...
+[2026-12-15 15:51:08] INFO: Loading ie_2.csv...
+[2026-12-15 15:51:08] WARNING: Found duplicate Subject_IDs in the Eligibility form before consolidation. Subject_IDs affected: F4K-1004001, F4K-1004004, F4K-1004014, F4K-1004015, F4K-1004019, F4K-1004020, F4K-1004021, F4K-1004025, F4K-1004028, F4K-1004031, F4K-1004040, F4K-1004045, F4K-1004047, F4K-1004048, F4K-1004049, F4K-1004050, F4K-1004051, F4K-1004054, F4K-1004057, F4K-1004060, F4K-1005007, F4K-1005008, F4K-1005009, F4K-1005011, F4K-1005012, F4K-1005016, F4K-1005017, F4K-1005022, F4K-1005024, F4K-1005027, F4K-1005030, F4K-1005032, F4K-1005033, F4K-1005034, F4K-1005036, F4K-1005038, F4K-1005041, F4K-1005042, F4K-1005052, F4K-1005055, F4K-1005058, F4K-1006002, F4K-1006003, F4K-1006005, F4K-1006006, F4K-1006010, F4K-1006013, F4K-1006018, F4K-1006023, F4K-1006026, F4K-1006029, F4K-1006035, F4K-1006037, F4K-1006039, F4K-1006043, F4K-1006044, F4K-1006046, F4K-1006053, F4K-1006056, F4K-1006059. Taking the latest record for these subjects based on Eligibility_Form_Date.
+[2026-12-15 15:51:08] INFO: Loading rd.csv...
+[2026-12-15 15:51:08] INFO: Loading eos.csv...
+[2026-12-15 15:51:08] INFO: Initial Validation of Consolidated Master Subject List
+[2026-12-15 15:51:08] INFO: Found and handled 1 duplicate Subject_IDs (total records removed: 1).
+[2026-12-15 15:51:08] INFO: After deduplication, all Subject_IDs in the master list are unique.
+[2026-12-15 15:51:08] WARNING: Found 2 subjects where Randomisation_Date is BEFORE Eligibility_Form_Date for eligible subjects.
+[2026-12-15 15:51:08] WARNING: Found 2 subjects where EOS_Form_Date is BEFORE Randomisation_Date.
+[2026-12-15 15:51:08] WARNING: Found 1 subjects who are 'Screen Failed' but have a Randomisation_Date.
+[2026-12-15 15:51:08] INFO: Master subject list created and saved to: Dummy//Validation_testing//cosmos_master_subjects.rds
+[2026-12-15 15:51:08] INFO: CSV version of master subject list saved to: Dummy//Validation_testing//cosmos_master_subjects.csv
+
+
+--- Log for script run at 2026-12-15 15:51:13 ---
+ [2026-12-15 15:51:13] INFO: Loading ALS Forms to CSVs mapping...
+[2026-12-15 15:51:13] INFO: First 5 rows of Forms to CSVs mapping:
+[2026-12-15 15:51:13] INFO: Loading ALS Data Elements Description...
+[2026-12-15 15:51:13] INFO: First 5 rows of Data Elements description:
+[2026-12-15 15:51:13] INFO: Data dictionary components saved as CSVs (PLEASE EDIT MANUALLY):
+ - Dummy//Validation_testing//data_dictionary_forms_EDIT_ME.csv
+ - Dummy//Validation_testing//data_dictionary_elements_EDIT_ME.csv
+
+
+--- Log for script run at 2026-12-15 15:51:19 ---
+ [2026-12-15 15:51:19] INFO: Scanning RAVE CSVs for Subject and Folder information...
+[2026-12-15 15:51:19] INFO: Total unique Subject_ID-Folder pairs found across all forms: 261
+[2026-12-15 15:51:19] INFO: First 10 unique Subject_ID-Folder pairs:
+[2026-12-15 15:51:19] INFO: Raw Subject-Folder presence data saved to: Dummy//Validation_testing//subject_folder_presence_raw.rds
+[2026-12-15 15:51:19] INFO: Generated list of unique folders for chronological ordering (PLEASE EDIT MANUALLY): Dummy//Validation_testing//folders_to_sequence_MANUAL_EDIT.csv
+
+
+--- Log for script run at 2026-12-15 15:53:51 ---
+ [2026-12-15 15:53:51] INFO: Loaded raw Subject-Folder presence data from: Dummy//Validation_testing//subject_folder_presence_raw.rds
+[2026-12-15 15:53:51] INFO: Loaded master subject list from: Dummy//Validation_testing//cosmos_master_subjects.rds
+[2026-12-15 15:53:51] INFO: Loaded folder chronological sequence from: Dummy//Validation_testing//folders_to_sequence_MANUAL_EDIT.csv
+[2026-12-15 15:53:51] INFO: Folder sequence order as provided:
+[2026-12-15 15:53:51] WARNING: The following folders are present in your data but NOT in the provided sequence file: WK04. They will appear at the end of the heatmap in alphabetical order.
+[2026-12-15 15:53:51] INFO: Head of Subject-by-Folder Presence Matrix (TRUE/FALSE, with chronological folders):
+[2026-12-15 15:53:51] INFO: Head of Subject-by-Folder Presence Matrix (Numeric 1/0):
+[2026-12-15 15:53:51] INFO: Ordered Subject-by-Folder Presence Matrix saved to: Dummy//Validation_testing//subject_folder_presence_matrix_ordered.csv
+[2026-12-15 15:53:51] INFO: Heatmap rows ordered by Final_Subject_Status.
+[2026-12-15 15:53:51] INFO: Chronological Subject-Folder Presence Heatmap saved to: Dummy//Validation_testing//subject_folder_heatmap_chronological.png
+[2026-12-15 15:53:51] INFO: Image embedded into HTML report from: Dummy//Validation_testing//subject_folder_heatmap_chronological.png
+[2026-12-15 15:53:51] INFO: Clustered Chronological Subject-Folder Presence Heatmap saved to: Dummy//Validation_testing//subject_folder_heatmap_chronological_clustered.png
+[2026-12-15 15:53:51] INFO: Image embedded into HTML report from: Dummy//Validation_testing//subject_folder_heatmap_chronological_clustered.png
+
+
+--- Log for script run at 2026-12-15 16:20:45 ---
+ [2026-12-15 16:20:45] INFO: Loaded raw Subject-Folder presence data from: Dummy//Validation_testing//subject_folder_presence_raw.rds
+[2026-12-15 16:20:45] INFO: Loaded master subject list from: Dummy//Validation_testing//cosmos_master_subjects.rds
+[2026-12-15 16:20:45] INFO: Loaded folder chronological sequence from: Dummy//Validation_testing//folders_to_sequence_MANUAL_EDIT.csv
+[2026-12-15 16:20:45] INFO: Folder sequence order as provided:
+[2026-12-15 16:20:45] WARNING: The following folders are present in your data but NOT in the provided sequence file: WK04. They will appear at the end of the heatmap in alphabetical order.
+[2026-12-15 16:20:45] INFO: Head of Subject-by-Folder Presence Matrix (TRUE/FALSE, with chronological folders):
+[2026-12-15 16:20:45] INFO: Head of Subject-by-Folder Presence Matrix (Numeric 1/0):
+[2026-12-15 16:20:45] INFO: Ordered Subject-by-Folder Presence Matrix saved to: Dummy//Validation_testing//subject_folder_presence_matrix_ordered.csv
+[2026-12-15 16:20:45] INFO: Heatmap rows ordered by Final_Subject_Status.
+[2026-12-15 16:20:45] INFO: Chronological Subject-Folder Presence Heatmap saved to: Dummy//Validation_testing//subject_folder_heatmap_chronological.png
+[2026-12-15 16:20:45] INFO: Image embedded into HTML report from: Dummy//Validation_testing//subject_folder_heatmap_chronological.png
+[2026-12-15 16:20:45] INFO: Clustered Chronological Subject-Folder Presence Heatmap saved to: Dummy//Validation_testing//subject_folder_heatmap_chronological_clustered.png
+[2026-12-15 16:20:45] INFO: Image embedded into HTML report from: Dummy//Validation_testing//subject_folder_heatmap_chronological_clustered.png
+
+
+--- Log for script run at 2026-12-15 16:23:08 ---
+ [2026-12-15 16:23:08] INFO: Output directory is: Dummy//Validation_testing/
+[2026-12-15 16:23:08] INFO: 'data_dictionary.csv' not mapped in forms dictionary. Skipping for data element counts.
+[2026-12-15 16:23:08] INFO: 'synthetic_rna_counts_long.csv' not mapped in forms dictionary. Skipping for data element counts.
+[2026-12-15 16:23:08] INFO: 'synthetic_rna_metadata.csv' not mapped in forms dictionary. Skipping for data element counts.
+[2026-12-15 16:23:08] INFO: Total unique Subject_ID-Folder combinations with data: 261
+[2026-12-15 16:23:08] WARNING: The following folders are present in your data but NOT in the provided sequence file: WK04. They will appear at the end of the matrix/heatmap in alphabetical order.
+[2026-12-15 16:23:08] INFO: Head of Subject-by-Folder Non-Missing Field Count Matrix:
+[2026-12-15 16:23:08] INFO: Image embedded into HTML report from: Dummy//Validation_testing//subject_folder_field_counts_heatmap.png
+[2026-12-15 16:23:08] INFO: Image embedded into HTML report from: Dummy//Validation_testing//subject_folder_field_counts_heatmap_clustered.png
+[2026-12-15 16:23:08] INFO: Image embedded into HTML report from: Dummy//Validation_testing//total_data_points_by_subject_barplot.png
+[2026-12-15 16:23:08] INFO: Image embedded into HTML report from: Dummy//Validation_testing//total_data_points_by_folder_barplot.png
+
+
+--- Log for script run at 2026-12-15 16:24:37 ---
+ [2026-12-15 16:24:37] INFO: Output directory is: Dummy//Validation_testing/
+[2026-12-15 16:24:37] INFO: 'data_dictionary.csv' not mapped in forms dictionary. Skipping for data element counts.
+[2026-12-15 16:24:37] INFO: 'synthetic_rna_counts_long.csv' not mapped in forms dictionary. Skipping for data element counts.
+[2026-12-15 16:24:37] INFO: 'synthetic_rna_metadata.csv' not mapped in forms dictionary. Skipping for data element counts.
+[2026-12-15 16:24:37] INFO: Total unique Subject_ID-Folder combinations with data: 261
+[2026-12-15 16:24:37] WARNING: The following folders are present in your data but NOT in the provided sequence file: WK04. They will appear at the end of the matrix/heatmap in alphabetical order.
+[2026-12-15 16:24:37] INFO: Head of Subject-by-Folder Non-Missing Field Count Matrix:
+[2026-12-15 16:24:37] INFO: Image embedded into HTML report from: Dummy//Validation_testing//subject_folder_field_counts_heatmap.png
+[2026-12-15 16:24:37] INFO: Image embedded into HTML report from: Dummy//Validation_testing//subject_folder_field_counts_heatmap_clustered.png
+[2026-12-15 16:24:37] INFO: Image embedded into HTML report from: Dummy//Validation_testing//total_data_points_by_subject_barplot.png
+[2026-12-15 16:24:37] INFO: Image embedded into HTML report from: Dummy//Validation_testing//total_data_points_by_folder_barplot.png
+
+
+--- Log for script run at 2026-12-15 16:24:37 ---
+ [2026-12-15 16:24:37] INFO: Output directory is: Dummy//Validation_testing/
+[2026-12-15 16:24:37] INFO: Loaded forms dictionary from: Dummy//Validation_testing//data_dictionary_forms_EDIT_ME.csv
+[2026-12-15 16:24:37] INFO: Loaded elements dictionary from: Dummy//Validation_testing//data_dictionary_elements_EDIT_ME.csv
+[2026-12-15 16:24:37] INFO: Found 22 critical data elements for validation.
+[2026-12-15 16:24:37] INFO: Starting data quality validation for critical elements...
+[2026-12-15 16:24:37] INFO: Loading and cleaning default.csv...
+[2026-12-15 16:24:37] INFO: Validating critical elements in form 'default' (CSV: default.csv)...
+[2026-12-15 16:24:37] INFO: Loading and cleaning ie_2.csv...
+[2026-12-15 16:24:37] INFO: Validating critical elements in form 'ie_2' (CSV: ie_2.csv)...
+[2026-12-15 16:24:37] INFO: Loading and cleaning dm.csv...
+[2026-12-15 16:24:37] INFO: Validating critical elements in form 'dm' (CSV: dm.csv)...
+[2026-12-15 16:24:37] INFO: Loading and cleaning rd.csv...
+[2026-12-15 16:24:37] INFO: Validating critical elements in form 'rd' (CSV: rd.csv)...
+[2026-12-15 16:24:37] INFO: Loading and cleaning vs.csv...
+[2026-12-15 16:24:37] INFO: Validating critical elements in form 'vs' (CSV: vs.csv)...
+[2026-12-15 16:24:37] INFO: Loading and cleaning ae.csv...
+[2026-12-15 16:24:37] INFO: Validating critical elements in form 'ae' (CSV: ae.csv)...
+[2026-12-15 16:24:37] INFO: Loading and cleaning eos.csv...
+[2026-12-15 16:24:37] INFO: Validating critical elements in form 'eos' (CSV: eos.csv)...
+[2026-12-15 16:24:37] INFO: Found a total of 45 data quality issues for critical elements.
+[2026-12-15 16:24:37] INFO: Issues by Type:
+
+[2026-12-15 16:24:37] INFO:                                       Issue_Type Count
+1                          Invalid Boolean Value     1
+2                            Invalid Coded Value     8
+3                       Invalid Data Type/Format     3
+4                       Invalid Date/Time Format     3
+5                         Missing Mandatory Data    14
+6                    Potential Outlier (Numeric)     5
+7 Uncommon Coded Value (Potential Typo/New Code)     9
+8                    Value Out of Expected Range     2
+[2026-12-15 16:24:37] INFO: Issues by Data Element and Type (top 10):
+
+[2026-12-15 16:24:37] INFO:     Data_Element_Name                                     Issue_Type Count
+19              AESEV                            Invalid Coded Value     2
+63              VSDAT                       Invalid Date/Time Format     2
+72              DIABP                         Missing Mandatory Data     2
+74                 HR                         Missing Mandatory Data     2
+77              SYSBP                         Missing Mandatory Data     2
+78               TEMP                         Missing Mandatory Data     2
+80             WEIGHT                         Missing Mandatory Data     2
+99              AESEV Uncommon Coded Value (Potential Typo/New Code)     2
+117               AGE                    Value Out of Expected Range     2
+2               AESER                          Invalid Boolean Value     1
+[2026-12-15 16:24:37] INFO: Issues by Subject and Type (top 10):
+
+[2026-12-15 16:24:37] INFO:      Subject_ID             Issue_Type Count
+110 F4K-1004019 Missing Mandatory Data     5
+135 F4K-1006039 Missing Mandatory Data     5
+16  F4K-1005034  Invalid Boolean Value     1
+28  F4K-1004014    Invalid Coded Value     1
+30  F4K-1004020    Invalid Coded Value     1
+35  F4K-1004049    Invalid Coded Value     1
+36  F4K-1004050    Invalid Coded Value     1
+40  F4K-1005027    Invalid Coded Value     1
+42  F4K-1005033    Invalid Coded Value     1
+43  F4K-1005034    Invalid Coded Value     1
+[2026-12-15 16:24:37] INFO: Detailed report saved to: Dummy//Validation_testing//DQ_Issues_Report_Critical_Elements.csv
+[2026-12-15 16:24:37] INFO: Script finished successfully.
+
+
+--- Log for script run at 2026-12-15 16:25:03 ---
+ [2026-12-15 16:25:02] INFO: Output directory is: Dummy//Validation_testing/
+[2026-12-15 16:25:02] INFO: 'data_dictionary.csv' not mapped in forms dictionary. Skipping for data element counts.
+[2026-12-15 16:25:02] INFO: 'synthetic_rna_counts_long.csv' not mapped in forms dictionary. Skipping for data element counts.
+[2026-12-15 16:25:02] INFO: 'synthetic_rna_metadata.csv' not mapped in forms dictionary. Skipping for data element counts.
+[2026-12-15 16:25:02] INFO: Total unique Subject_ID-Folder combinations with data: 261
+[2026-12-15 16:25:02] WARNING: The following folders are present in your data but NOT in the provided sequence file: WK04. They will appear at the end of the matrix/heatmap in alphabetical order.
+[2026-12-15 16:25:02] INFO: Head of Subject-by-Folder Non-Missing Field Count Matrix:
+[2026-12-15 16:25:02] INFO: Image embedded into HTML report from: Dummy//Validation_testing//subject_folder_field_counts_heatmap.png
+[2026-12-15 16:25:03] INFO: Image embedded into HTML report from: Dummy//Validation_testing//subject_folder_field_counts_heatmap_clustered.png
+[2026-12-15 16:25:03] INFO: Image embedded into HTML report from: Dummy//Validation_testing//total_data_points_by_subject_barplot.png
+[2026-12-15 16:25:03] INFO: Image embedded into HTML report from: Dummy//Validation_testing//total_data_points_by_folder_barplot.png
+
+
+--- Log for script run at 2026-12-15 16:25:06 ---
+ [2026-12-15 16:25:06] INFO: Output directory is: Dummy//Validation_testing/
+[2026-12-15 16:25:06] INFO: Loaded forms dictionary from: Dummy//Validation_testing//data_dictionary_forms_EDIT_ME.csv
+[2026-12-15 16:25:06] INFO: Loaded elements dictionary from: Dummy//Validation_testing//data_dictionary_elements_EDIT_ME.csv
+[2026-12-15 16:25:06] INFO: Found 22 critical data elements for validation.
+[2026-12-15 16:25:06] INFO: Starting data quality validation for critical elements...
+[2026-12-15 16:25:06] INFO: Loading and cleaning default.csv...
+[2026-12-15 16:25:06] INFO: Validating critical elements in form 'default' (CSV: default.csv)...
+[2026-12-15 16:25:06] INFO: Loading and cleaning ie_2.csv...
+[2026-12-15 16:25:06] INFO: Validating critical elements in form 'ie_2' (CSV: ie_2.csv)...
+[2026-12-15 16:25:06] INFO: Loading and cleaning dm.csv...
+[2026-12-15 16:25:06] INFO: Validating critical elements in form 'dm' (CSV: dm.csv)...
+[2026-12-15 16:25:06] INFO: Loading and cleaning rd.csv...
+[2026-12-15 16:25:06] INFO: Validating critical elements in form 'rd' (CSV: rd.csv)...
+[2026-12-15 16:25:06] INFO: Loading and cleaning vs.csv...
+[2026-12-15 16:25:06] INFO: Validating critical elements in form 'vs' (CSV: vs.csv)...
+[2026-12-15 16:25:06] INFO: Loading and cleaning ae.csv...
+[2026-12-15 16:25:06] INFO: Validating critical elements in form 'ae' (CSV: ae.csv)...
+[2026-12-15 16:25:06] INFO: Loading and cleaning eos.csv...
+[2026-12-15 16:25:06] INFO: Validating critical elements in form 'eos' (CSV: eos.csv)...
+[2026-12-15 16:25:06] INFO: Found a total of 45 data quality issues for critical elements.
+[2026-12-15 16:25:06] INFO: Issues by Type:
+
+[2026-12-15 16:25:06] INFO:                                       Issue_Type Count
+1                          Invalid Boolean Value     1
+2                            Invalid Coded Value     8
+3                       Invalid Data Type/Format     3
+4                       Invalid Date/Time Format     3
+5                         Missing Mandatory Data    14
+6                    Potential Outlier (Numeric)     5
+7 Uncommon Coded Value (Potential Typo/New Code)     9
+8                    Value Out of Expected Range     2
+[2026-12-15 16:25:06] INFO: Issues by Data Element and Type (top 10):
+
+[2026-12-15 16:25:06] INFO:     Data_Element_Name                                     Issue_Type Count
+19              AESEV                            Invalid Coded Value     2
+63              VSDAT                       Invalid Date/Time Format     2
+72              DIABP                         Missing Mandatory Data     2
+74                 HR                         Missing Mandatory Data     2
+77              SYSBP                         Missing Mandatory Data     2
+78               TEMP                         Missing Mandatory Data     2
+80             WEIGHT                         Missing Mandatory Data     2
+99              AESEV Uncommon Coded Value (Potential Typo/New Code)     2
+117               AGE                    Value Out of Expected Range     2
+2               AESER                          Invalid Boolean Value     1
+[2026-12-15 16:25:06] INFO: Issues by Subject and Type (top 10):
+
+[2026-12-15 16:25:06] INFO:      Subject_ID             Issue_Type Count
+110 F4K-1004019 Missing Mandatory Data     5
+135 F4K-1006039 Missing Mandatory Data     5
+16  F4K-1005034  Invalid Boolean Value     1
+28  F4K-1004014    Invalid Coded Value     1
+30  F4K-1004020    Invalid Coded Value     1
+35  F4K-1004049    Invalid Coded Value     1
+36  F4K-1004050    Invalid Coded Value     1
+40  F4K-1005027    Invalid Coded Value     1
+42  F4K-1005033    Invalid Coded Value     1
+43  F4K-1005034    Invalid Coded Value     1
+[2026-12-15 16:25:06] INFO: Detailed report saved to: Dummy//Validation_testing//DQ_Issues_Report_Critical_Elements.csv
+[2026-12-15 16:25:06] INFO: Script finished successfully.

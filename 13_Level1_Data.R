@@ -4,31 +4,44 @@
 # Date: 18-May-2026
 
 # connect to database
-library(DBI)
-library(RMySQL)
+# The 'cosmosDB_utilities.R' file contains the database connection function
+# (it also loads DBI and RMySQL).
+source("00_cosmosDB_utilities.R")
+con <- cosmos_login(database = 'cosmos_paper_demo')
 
-con = dbConnect(MySQL(), 
-                host = 'localhost',
-                dbname = 'cosmos_paper_demo',
-                user = 'root',
-                password = rstudioapi::askForPassword("Database password"))
+# --- Study and dataset IDs ---
+study_id <- 1 # <--- UPDATE THIS VALUE WITH YOUR TEST STUDY ID
+
+# Look up the dataset created by 12_Populate_Dataset.R for this study.
+# idDataset is assigned by MySQL (auto-increment).
+dfDatasets <- dbGetQuery(con, sprintf(
+  "SELECT idDataset FROM dataset WHERE Study_idStudy = %d ORDER BY idDataset", study_id))
+if (nrow(dfDatasets) == 0) {
+  stop(sprintf("No dataset found for study %d. Run 12_Populate_Dataset.R first.", study_id))
+}
+if (nrow(dfDatasets) > 1) {
+  warning(sprintf("Study %d has %d datasets (idDataset: %s). Using the most recent. If 12_Populate_Dataset.R was run more than once, remove the extra rows.",
+                  study_id, nrow(dfDatasets), paste(dfDatasets$idDataset, collapse = ", ")))
+}
+dataset_id <- max(dfDatasets$idDataset)
+cat(sprintf("Using idDataset = %d for study %d\n", dataset_id, study_id))
 
 
-exprs_data = read.csv('/Volumes/13 Bioinformatics data sharing/Stats data dump/Charlie_Roberts/Dummy/Validation_testing/synthetic_rna_counts_wide.csv')
-sample_info = read.csv('/Volumes/13 Bioinformatics data sharing/Stats data dump/Charlie_Roberts/Dummy/example/synthetic_rna_metadata.csv')
+exprs_data = read.csv('Dummy/Validation_testing/synthetic_rna_counts_wide.csv')
+sample_info = read.csv('Dummy/example/synthetic_rna_metadata.csv')
 
 
 head(exprs_data)
 
 ## read subjects and visit from db
-dfDB = dbGetQuery(con, "select * from subject
+dfDB = dbGetQuery(con, sprintf("select * from subject
 inner join
 (
 select * from clinicaldata
-where Type LIKE '%visit%' and Study_idStudy = 1
+where Type LIKE '%%visit%%' and Study_idStudy = %d
 ) as sub
 on subject.idUnit = sub.Subject_idUnit
-where subject.Study_idStudy = 1")
+where subject.Study_idStudy = %d", study_id, study_id))
                   
 head(dfDB)
 
@@ -77,7 +90,7 @@ head(dfMerged)
 dbGetQuery(con, 'describe OmicsSample')
 dbGetQuery(con, 'select idDataset, Study_idStudy, OmicsDataType, Tissue from dataset')
 
-dfDB_OS = data.frame(Dataset_idDataset=1,
+dfDB_OS = data.frame(Dataset_idDataset=dataset_id,
                      Subject_idUnit=dfMerged$idUnit)
 
 table(duplicated.data.frame(dfDB_OS))
@@ -102,7 +115,7 @@ head(dbGetQuery(con, "SELECT * FROM OmicsSample"))
 
 # pull info from omicssample table to a new dataframe
 
-dfDB_OS = dbGetQuery(con, 'select * from OmicsSample where Dataset_idDataset=1')
+dfDB_OS = dbGetQuery(con, sprintf('select * from OmicsSample where Dataset_idDataset=%d', dataset_id))
 dim(dfDB_OS)
 head(dfDB_OS)
 table(duplicated(dfDB_OS$Subject_idUnit))
@@ -141,7 +154,7 @@ dim(dfDB_OSMD) # Should be exactly 120 x 4
 
 
 # fill this data and get from DB again to update
-#dbWriteTable(con, name='omicssamplemetadata', value = dfDB_OSMD, append=T, row.names=F)
+dbWriteTable(con, name='omicssamplemetadata', value = dfDB_OSMD, append=T, row.names=F)
 temp = lapply(dfDB_OSMD$OmicsSample_idOmicsSample, function(x){
   dbGetQuery(con, paste('select * from omicssamplemetadata where OmicsSample_idOmicsSample=',
                         x, 'and Type=\'SampleName\'' ))
@@ -161,16 +174,11 @@ cwd = getwd()
 
 library(Biobase)
 
-con = dbConnect(MySQL(), 
-                host = 'localhost',
-                dbname = 'cosmos_paper_demo',
-                user = 'root',
-                password = rstudioapi::askForPassword("Database password"))
-              
+con <- cosmos_login(database = 'cosmos_paper_demo')
 
 
 # Load Expression Data and Format Matrix
-dfInput = read.csv('/Volumes/13 Bioinformatics data sharing/Stats data dump/Charlie_Roberts/Dummy/Validation_testing/synthetic_rna_counts_wide.csv')
+dfInput = read.csv('Dummy/Validation_testing/synthetic_rna_counts_wide.csv')
 
 # Set GeneSymbols as row names, then remove the column to keep the matrix numeric
 rownames(dfInput) = dfInput$GeneSymbol
@@ -185,16 +193,16 @@ rownames(dfFeatureData) = dfFeatureData$Gene
 
 ## Pull Database Metadata
 # Use multi-join query to extract data and merge from multiple tables
-dfDB = dbGetQuery(con, "select * from subject
+dfDB = dbGetQuery(con, sprintf("select * from subject
 inner join
-(select * from clinicaldata where Type like '%visit%' and Study_idStudy = 1) as cd_sub
+(select * from clinicaldata where Type like '%%visit%%' and Study_idStudy = %d) as cd_sub
 on subject.idUnit = cd_sub.Subject_idUnit
 inner join omicssample
 on subject.idUnit = omicssample.Subject_idUnit
 inner join omicssamplemetadata
 on omicssample.idOmicsSample = omicssamplemetadata.OmicsSample_idOmicsSample
-where omicssample.Dataset_idDataset = 1
-and omicssamplemetadata.Type like 'SampleName'")
+where omicssample.Dataset_idDataset = %d
+and omicssamplemetadata.Type like 'SampleName'", study_id, dataset_id))
 
 # Extract the visit number ('1', '2', or '3') from the end of the SampleName (Column 16)
 sample_timepoint <- gsub(".*\\.T", "", dfDB[,16])
@@ -251,26 +259,27 @@ oExp = ExpressionSet(
 )
 
 
-# Save the RDS file
-saveRDS(oExp, file = 'Data/studyID_1_dataID_1_RNAseq.rds')
+# Save the RDS file (named with the study and dataset IDs so it matches the database record)
+rds_file_name <- sprintf('studyID_%d_dataID_%d_RNAseq.rds', study_id, dataset_id)
+saveRDS(oExp, file = file.path('Data', rds_file_name))
 
 
 ## Insert Level 1 Record into Database
 df_level1 = data.frame(
-  Dataset_idDataset = 1,
-  FileName = 'studyID_1_dataID_1_RNAseq.rds',
+  Dataset_idDataset = dataset_id,
+  FileName = rds_file_name,
   Type = 'R expression set object',
   Location = 'Data',
   ProcessingSteps = 'Raw count matrix from fabricated data. Specifically made to test functionalities of the COSMOS infrastructure.'
 )
 
 # Write to database
-#dbWriteTable(
-#  conn = con,
-#  name = 'datalevel1',  
-#  value = df_level1,
-#  append = TRUE,       
-#  row.names = FALSE     
-#)
+dbWriteTable(
+  conn = con,
+  name = 'datalevel1',
+  value = df_level1,
+  append = TRUE,
+  row.names = FALSE
+)
 
 dbDisconnect(con)

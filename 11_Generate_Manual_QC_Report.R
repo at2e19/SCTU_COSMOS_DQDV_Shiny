@@ -21,7 +21,7 @@ logger$report_paragraph("This script systematically samples data points for manu
 
 # --- 2. Configuration for QC Sampling ---
 # These parameters can be adjusted based on the size of the study and desired check.
-study_id <- 2 # <--- UPDATE THIS VALUE WITH YOUR TEST STUDY ID
+study_id <- 1 # <--- UPDATE THIS VALUE WITH YOUR TEST STUDY ID
 
 # Number of distinct clinical variables to select randomly.
 number_of_variables_to_sample <- 5
@@ -31,13 +31,14 @@ subjects_per_variable_sample <- 5
 
 # --- 3. Main Script Execution ---
 logger$log("Attempting to connect to the database...", level = "INFO")
-con <- cosmos_login(database = 'cosmos_dq_test')
+con <- cosmos_login(database = 'cosmos_paper_demo')
 if (is.null(con)) {
   logger$log("Connection failed. Exiting script.", level = "ERROR")
   stop("ERROR: Database connection failed.")
 }
 
-on.exit(DBI::dbDisconnect(con))
+# NOTE: on.exit() is not used here - at the top level of a script it runs
+# immediately and closes the connection. The connection is closed at the end.
 
 # Load the data dictionary to get the RAVE form names.
 path_elements_dict_csv <- file.path(output_dir_path, "data_dictionary_elements_EDIT_ME.csv")
